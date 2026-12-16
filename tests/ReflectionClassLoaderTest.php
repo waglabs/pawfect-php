@@ -80,6 +80,15 @@ class ReflectionClassLoaderTest extends TestCase
         );
     }
 
+    public function testGetUsesReadsTheNamespaceBlockThatHoldsTheClass(): void
+    {
+        $reflectionClassLoader = new ReflectionClassLoader((new BetterReflection())->astLocator());
+
+        $reflectionClass = $reflectionClassLoader->load(new SplFileInfo(__DIR__ . '/../examples/Source/ClassInRepeatedNamespace.php'));
+
+        self::assertSame([\DateTimeImmutable::class], $reflectionClass->getUses());
+    }
+
     public function testGetUsesIsEmptyForAnInternalClass(): void
     {
         $reflectionClassLoader = new ReflectionClassLoader((new BetterReflection())->astLocator());

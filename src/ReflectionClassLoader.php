@@ -135,8 +135,10 @@ class ReflectionClassLoader implements ReflectionClassLoaderInterface
         }
 
         $statements = (new ParserFactory())->createForHostVersion()->parse((string)file_get_contents($fileName)) ?? [];
+        $classLine  = $betterReflectionClass->getStartLine();
         foreach ($statements as $statement) {
-            if ($statement instanceof Namespace_ && (string)$statement->name === (string)$betterReflectionClass->getNamespaceName()) {
+            // A file can declare one namespace twice, so match the block by position and not by name.
+            if ($statement instanceof Namespace_ && $statement->getStartLine() <= $classLine && $classLine <= $statement->getEndLine()) {
                 $statements = $statement->stmts;
                 break;
             }
