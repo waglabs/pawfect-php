@@ -1,33 +1,27 @@
 name: CI
 on: [ push, workflow_dispatch ]
+permissions:
+  contents: read
 jobs:
   test:
-    strategy:
-      matrix:
-        operating-system: [ ubuntu-latest ]
-        php-versions: [ '8.2', '8.3', '8.4' ]
-        composer-range: [ '--prefer-stable --prefer-lowest', '--prefer-stable', '' ]
-    runs-on: ${{ matrix.operating-system }}
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: ${{ matrix.php-versions }}
+          php-version: '8.5'
           extensions: mbstring, intl, tokenizer
           ini-values: post_max_size=256M, log_errors=1
-          coverage: xdebug
-          tools: pecl
+          coverage: none
       - name: Install composer dependencies
-        run: composer update --prefer-dist ${{ matrix.composer-range }}
+        run: composer update --prefer-dist --prefer-stable
+      - name: Audit composer dependencies
+        run: composer audit
       - name: Run PHPStan
         run: php vendor/bin/phpstan analyse -c phpstan.neon
       - name: Run Psalm
         run: php vendor/bin/psalm -c psalm.xml
       - name: Run PHPUnit
-        run: php vendor/bin/phpunit --coverage-text
-      - name: Upload coverage
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-        run: bash <(curl -s https://codecov.io/bash)
+        run: php vendor/bin/phpunit --no-coverage

@@ -14,7 +14,4 @@ return RectorConfig::configure()
         ->withPhpSets()
         ->withTypeCoverageLevel(10)
         ->withDeadCodeLevel(10)
-        ->withCodeQualityLevel(10)
-        ->withDowngradeSets(
-                php82: true
-        );
+        ->withCodeQualityLevel(10);

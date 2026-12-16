@@ -2,6 +2,8 @@
 
 $finder = Symfony\Component\Finder\Finder::create()
     ->notPath('vendor')
+    // Its unused imports are the test data.
+    ->notName('ClassWithImports.php')
     ->name(['*.php']);
 
 $config = new PhpCsFixer\Config();

@@ -62,6 +62,40 @@ class ReflectionClassLoaderTest extends TestCase
         self::assertContains(\PHPUnit\Framework\TestCase::class, $reflectionClass->getUses());
     }
 
+    public function testGetUsesListsOnlyImportedClasses(): void
+    {
+        $reflectionClassLoader = new ReflectionClassLoader((new BetterReflection())->astLocator());
+
+        $reflectionClass = $reflectionClassLoader->load(new SplFileInfo(__DIR__ . '/../examples/Source/ClassWithImports.php'));
+
+        self::assertSame(
+            [
+                'ArrayObject',
+                'DateTimeInterface',
+                \Psr\Container\ContainerInterface::class,
+                \Psr\Container\NotFoundExceptionInterface::class,
+                ReflectionClass::class,
+            ],
+            $reflectionClass->getUses()
+        );
+    }
+
+    public function testGetUsesReadsTheNamespaceBlockThatHoldsTheClass(): void
+    {
+        $reflectionClassLoader = new ReflectionClassLoader((new BetterReflection())->astLocator());
+
+        $reflectionClass = $reflectionClassLoader->load(new SplFileInfo(__DIR__ . '/../examples/Source/ClassInRepeatedNamespace.php'));
+
+        self::assertSame([\DateTimeImmutable::class], $reflectionClass->getUses());
+    }
+
+    public function testGetUsesIsEmptyForAnInternalClass(): void
+    {
+        $reflectionClassLoader = new ReflectionClassLoader((new BetterReflection())->astLocator());
+
+        self::assertSame([], $reflectionClassLoader->loadFromFqn(\ArrayObject::class)->getUses());
+    }
+
     public function testLoadAnonymousClass(): void
     {
         $locator               = (new BetterReflection())->astLocator();

@@ -1,7 +1,6 @@
 pawfect-php
 -----------
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![codecov](https://codecov.io/gh/waglabs/pawfect-php/branch/main/graph/badge.svg)](https://codecov.io/gh/waglabs/pawfect-php)
 ![CI](https://github.com/waglabs/pawfect-php/actions/workflows/ci.yml/badge.svg?branch=main)
 
 PawfectPHP is a simple and extensible framework (_currently in development_) for writing rules to ensure PHP code meets
@@ -99,79 +98,6 @@ empty response or a `true` response will be treated as the rule passing.
 
 [`WagLabs\PawfectPHP\Assertions`](./src/Assertions) contains helper traits for rules to abstract out complexity from
 inspecting the `ReflectionClass`. It is recommended that you write your own helper traits if needed.
-
-## WagLabs\PawfectPHP\Annotations
-
-[`WagLabs\PawfectPHP\Annotations\ApplyRule`](./src/Annotations/ApplyRule.php) is a simple way to include rules upon your
-classes as your codebase evolves and/or determinations of rule support is costly.
-
-```php
-use WagLabs\PawfectPHP\Annotations\ApplyRule;
-/**
- * @ApplyRule("single-rule")
- */
-```
-
-```php
-use WagLabs\PawfectPHP\AbstractAnnotationRule;
-use WagLabs\PawfectPHP\ReflectionClass;
-
-class SingleRule extends AbstractAnnotationRule
-{
-
-  public function execute(ReflectionClass $reflectionClass)
-  {
-  
-  }
-  
-  public function getName() : string
-  {
-      return 'single-rule';
-  }
-  
-  public function getDescription() : string
-  {
-      return 'Current accepted best practice and coding standard that applies to our codebase.';
-  }
-
-}
-```
-
-or fine-tune your `->supports()` to only inspect annotated classes
-
-```php
-...
-use WagLabs\PawfectPHP\Assertions\Annotation;
-
-class SingleRule extends AbstractRule
-{
-
-  use Annotation;
-
-  public function supports(ReflectionClass $reflectionClass): bool
-  {
-      if (!$this->matchesApplyRuleAnnotation($reflectionClass, $this->getName())) {
-          return false;
-      }
-    
-    // determine rule support by inspecting the ReflectionClass instance
-  }
-...
-```
-
-### @ApplyRule Parameters
-
-The default value of the annotation is applied to the names parameter as an array.
-e.g.: `@ApplyRule("single-rule")` `@ApplyRule({"list-rule", "another-rule"})`
-
-#### names: array\<string\>
-
-This is a list of strings to match the rule names exactly.
-
-#### regex: string
-
-Pass a valid regex expression to be applied. Will not be applied if names is not empty.
-e.g.: `@ApplyRule(regex="/^starts-with-/")` `@ApplyRule(regex="/(contains|keywords)/")`
 
 # Advanced usage
 

@@ -22,35 +22,21 @@ declare(strict_types=1);
 
 namespace WagLabs\PawfectPHP\Examples\Source;
 
-use Doctrine\Common\Annotations\Annotation\Required;
-use WagLabs\PawfectPHP\Annotations\ApplyRule;
+use ArrayObject;
 
-/**
- * Class AnnotatedClass
- * @ApplyRule
- * @ApplyRule("single-rule")
- * @ApplyRule({"rule-1", "rule-2"})
- * @ApplyRule(names={"rule-1", "rule-2"})
- * @ApplyRule(names="invalid")
- * @ApplyRule(regex="/^starts-with-/")
- * @ApplyRule(regex="invalid")
- * @ApplyRule(names={"rule-1", "rule-2"}, regex="/^won't-be-tested/")
- * @ApplyRule("override", names={"rule-1", "rule-2"}, regex="/^this-either/")
- */
-class AnnotatedClass
+function an_unrelated_function(): ArrayObject
 {
-    /**
-     * @var mixed
-     * @Required
-     */
-    protected $test;
+    return new ArrayObject();
+}
 
-    /**
-     * @return mixed
-     * @Required
-     */
-    public function getTest()
+namespace WagLabs\PawfectPHP\Examples\Source;
+
+use DateTimeImmutable;
+
+class ClassInRepeatedNamespace
+{
+    public function execute(): DateTimeImmutable
     {
-        return $this->test;
+        return new DateTimeImmutable();
     }
 }

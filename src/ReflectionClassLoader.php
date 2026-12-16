@@ -22,9 +22,11 @@ declare(strict_types=1);
 
 namespace WagLabs\PawfectPHP;
 
-use Doctrine\Common\Annotations\PhpParser;
+use PhpParser\Node\Stmt\GroupUse;
+use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\Use_;
+use PhpParser\ParserFactory;
 use ReflectionException;
-use Roave\BetterReflection\Reflection\Adapter\ReflectionClass as ReflectionClassAdapter;
 use Roave\BetterReflection\Reflection\ReflectionClass as BetterReflectionClass;
 use Roave\BetterReflection\Reflector\DefaultReflector;
 use Roave\BetterReflection\SourceLocator\Ast\Locator;
@@ -74,8 +76,8 @@ class ReflectionClassLoader implements ReflectionClassLoaderInterface
             throw new RuntimeException('provided SplFileInfo has an empty pathname');
         }
 
-        if (array_key_exists(sha1($pathname), $this->fileClassCache)) {
-            return $this->fileClassCache[sha1($pathname)];
+        if (array_key_exists($pathname, $this->fileClassCache)) {
+            return $this->fileClassCache[$pathname];
         }
 
         /** @var array<int, BetterReflectionClass> $classes */
@@ -98,7 +100,7 @@ class ReflectionClassLoader implements ReflectionClassLoaderInterface
 
         $reflectionClass = $this->loadFromFqn($classes[0]->getName());
         if ($cache) {
-            $this->fileClassCache[sha1($pathname)] = $reflectionClass;
+            $this->fileClassCache[$pathname] = $reflectionClass;
         }
         return $reflectionClass;
     }
@@ -114,14 +116,48 @@ class ReflectionClassLoader implements ReflectionClassLoaderInterface
     {
         $betterReflectionClass = BetterReflectionClass::createFromName($fqn);
 
-        $usesNames = array_values(
-            (new PhpParser())->parseUseStatements(new ReflectionClassAdapter($betterReflectionClass))
-        );
-
         return new ReflectionClass(
             $splFileInfo,
             $betterReflectionClass,
-            $usesNames
+            $this->importedClasses($betterReflectionClass)
         );
+    }
+
+    /**
+     * @param BetterReflectionClass $betterReflectionClass
+     * @return array<string>
+     */
+    private function importedClasses(BetterReflectionClass $betterReflectionClass): array
+    {
+        $fileName = $betterReflectionClass->getFileName();
+        if ($fileName === null) {
+            return [];
+        }
+
+        $statements = (new ParserFactory())->createForHostVersion()->parse((string)file_get_contents($fileName)) ?? [];
+        $classLine  = $betterReflectionClass->getStartLine();
+        foreach ($statements as $statement) {
+            // A file can declare one namespace twice, so match the block by position and not by name.
+            if ($statement instanceof Namespace_ && $statement->getStartLine() <= $classLine && $classLine <= $statement->getEndLine()) {
+                $statements = $statement->stmts;
+                break;
+            }
+        }
+
+        $classes = [];
+        foreach ($statements as $statement) {
+            if (!$statement instanceof Use_ && !$statement instanceof GroupUse) {
+                continue;
+            }
+            $prefix = $statement instanceof GroupUse ? $statement->prefix->toString() . '\\' : '';
+            foreach ($statement->uses as $use) {
+                // A mixed group sets the type on each item; every other form sets it on the statement.
+                if (($statement->type | $use->type) === Use_::TYPE_NORMAL) {
+                    $classes[] = $prefix . $use->name->toString();
+                }
+            }
+        }
+
+        return $classes;
     }
 }

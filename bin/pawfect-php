@@ -20,7 +20,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use Doctrine\Common\Annotations\AnnotationRegistry;
 use League\Container\Container;
 use League\Container\ReflectionContainer;
 use Roave\BetterReflection\BetterReflection as BetterReflectionClass;
@@ -32,7 +31,7 @@ use WagLabs\PawfectPHP\ReflectionClassLoaderInterface;
 use WagLabs\PawfectPHP\RuleRepository;
 use WagLabs\PawfectPHP\RuleRepositoryInterface;
 
-const PAWFECT_PHP_VERSION = '2.0.0';
+const PAWFECT_PHP_VERSION = '5.0.0';
 
 $autoloadLocations = [
         __DIR__ . '/../vendor/autoload.php',
@@ -76,18 +75,6 @@ if (method_exists($application, 'addCommand')) {
     $application->addCommand($command);
 } else {
     $application->add($command);
-}
-
-if (method_exists(AnnotationRegistry::class, 'registerLoader')) {
-    AnnotationRegistry::registerLoader(function ($className) use ($reflectionClassLoader) {
-        try {
-            $reflectionClassLoader->loadFromFqn('\\' . ltrim($className, '\\'));
-
-            return true;
-        } catch (Throwable $throwable) {
-            return false;
-        }
-    });
 }
 
 $application->run();
