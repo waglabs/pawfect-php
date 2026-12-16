@@ -20,7 +20,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use Doctrine\Common\Annotations\AnnotationRegistry;
 use League\Container\Container;
 use League\Container\ReflectionContainer;
 use Roave\BetterReflection\BetterReflection as BetterReflectionClass;
@@ -76,18 +75,6 @@ if (method_exists($application, 'addCommand')) {
     $application->addCommand($command);
 } else {
     $application->add($command);
-}
-
-if (method_exists(AnnotationRegistry::class, 'registerLoader')) {
-    AnnotationRegistry::registerLoader(function ($className) use ($reflectionClassLoader) {
-        try {
-            $reflectionClassLoader->loadFromFqn('\\' . ltrim($className, '\\'));
-
-            return true;
-        } catch (Throwable $throwable) {
-            return false;
-        }
-    });
 }
 
 $application->run();

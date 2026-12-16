@@ -20,20 +20,23 @@ declare(strict_types=1);
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-namespace WagLabs\PawfectPHP;
+namespace WagLabs\PawfectPHP\Examples\Source;
 
-use WagLabs\PawfectPHP\Assertions\Annotation;
+use ArrayObject;
+use DateTimeInterface as Clock;
+use Psr\Container\{ContainerInterface, NotFoundExceptionInterface as NotFound};
+use WagLabs\PawfectPHP\{ReflectionClass, function not_a_class, const NOT_A_CLASS};
+use function array_map;
+use const PHP_EOL;
 
-abstract class AbstractAnnotationRule extends AbstractRule
+class ClassWithImports
 {
-    use Annotation;
-
-    /**
-     * @inheritDoc
-     */
-    #[\Override]
-    public function supports(ReflectionClass $reflectionClass): bool
+    public function execute(): void
     {
-        return $this->matchesApplyRuleAnnotation($reflectionClass, $this->getName());
+        $value = 1;
+        $closure = function () use ($value): int {
+            return $value;
+        };
+        $closure();
     }
 }
