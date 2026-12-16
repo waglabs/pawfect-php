@@ -177,7 +177,7 @@ class Analysis
             sprintf(
                 '<fg=yellow>[*] %s (Class: %s, Rule: %s)',
                 $message,
-                ($reflectionClass !== null ? $reflectionClass->getName() : 'N/A'),
+                ($reflectionClass?->getName() ?? 'N/A'),
                 ($rule !== null ? $rule::class : 'N/A')
             ),
             OutputInterface::VERBOSITY_DEBUG
