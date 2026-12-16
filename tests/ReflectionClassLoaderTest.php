@@ -72,8 +72,8 @@ class ReflectionClassLoaderTest extends TestCase
             [
                 'ArrayObject',
                 'DateTimeInterface',
-                'Psr\\Container\\ContainerInterface',
-                'Psr\\Container\\NotFoundExceptionInterface',
+                \Psr\Container\ContainerInterface::class,
+                \Psr\Container\NotFoundExceptionInterface::class,
                 ReflectionClass::class,
             ],
             $reflectionClass->getUses()

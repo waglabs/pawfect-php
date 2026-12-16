@@ -76,8 +76,8 @@ class ReflectionClassLoader implements ReflectionClassLoaderInterface
             throw new RuntimeException('provided SplFileInfo has an empty pathname');
         }
 
-        if (array_key_exists(sha1($pathname), $this->fileClassCache)) {
-            return $this->fileClassCache[sha1($pathname)];
+        if (array_key_exists($pathname, $this->fileClassCache)) {
+            return $this->fileClassCache[$pathname];
         }
 
         /** @var array<int, BetterReflectionClass> $classes */
@@ -100,7 +100,7 @@ class ReflectionClassLoader implements ReflectionClassLoaderInterface
 
         $reflectionClass = $this->loadFromFqn($classes[0]->getName());
         if ($cache) {
-            $this->fileClassCache[sha1($pathname)] = $reflectionClass;
+            $this->fileClassCache[$pathname] = $reflectionClass;
         }
         return $reflectionClass;
     }

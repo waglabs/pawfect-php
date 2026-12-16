@@ -47,7 +47,7 @@ class SimpleRule extends AbstractRule implements AnalysisAwareRule
      * @return bool|void
      * @throws FailedAssertionException
      */
-    public function execute(ReflectionClass $reflectionClass, Analysis $analysis = null): void
+    public function execute(ReflectionClass $reflectionClass, ?Analysis $analysis = null): void
     {
         if (!$this->hasPublicMethod($reflectionClass, '__construct')) {
             $analysis->fail($reflectionClass, $this, 'Class does not have a __construct method');

@@ -114,8 +114,7 @@ class PawfectPHPCommand extends Command
         $output->writeln('<fg=green>Wag Labs pawfect-php by Andrew Breksa, Tyson Green, and contributors</>');
         $output->writeln('');
         $symfonyStyle = new SymfonyStyle($input, $output);
-        /** @psalm-suppress PossiblyInvalidCast */
-        foreach ($this->fileLoader->yieldFiles([(string)$input->getArgument('rules')]) as $ruleFile) {
+        foreach ($this->fileLoader->yieldFiles([$input->getArgument('rules')]) as $ruleFile) {
             $symfonyStyle->writeln(
                 'inspecting ' . $ruleFile->getPathname() . ' for rules',
                 OutputInterface::VERBOSITY_DEBUG
@@ -159,7 +158,7 @@ class PawfectPHPCommand extends Command
             );
 
             $symfonyStyle->writeln(sprintf('checking if %s is in the skipped rules array: %s', $ruleInstance->getName(), implode(',', $input->getOption('skip'))), OutputInterface::VERBOSITY_DEBUG);
-            if (in_array($ruleInstance->getName(), $input->getOption('skip') ?? [])) {
+            if (in_array($ruleInstance->getName(), $input->getOption('skip'))) {
                 $symfonyStyle->writeln(sprintf('skipping rule %s as it is in the skipped rules array', $ruleInstance->getName()), OutputInterface::VERBOSITY_DEBUG);
                 continue;
             }

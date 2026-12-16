@@ -1,7 +1,6 @@
 pawfect-php
 -----------
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![codecov](https://codecov.io/gh/waglabs/pawfect-php/branch/main/graph/badge.svg)](https://codecov.io/gh/waglabs/pawfect-php)
 ![CI](https://github.com/waglabs/pawfect-php/actions/workflows/ci.yml/badge.svg?branch=main)
 
 PawfectPHP is a simple and extensible framework (_currently in development_) for writing rules to ensure PHP code meets

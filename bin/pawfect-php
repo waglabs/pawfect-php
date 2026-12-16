@@ -31,7 +31,7 @@ use WagLabs\PawfectPHP\ReflectionClassLoaderInterface;
 use WagLabs\PawfectPHP\RuleRepository;
 use WagLabs\PawfectPHP\RuleRepositoryInterface;
 
-const PAWFECT_PHP_VERSION = '2.0.0';
+const PAWFECT_PHP_VERSION = '5.0.0';
 
 $autoloadLocations = [
         __DIR__ . '/../vendor/autoload.php',
